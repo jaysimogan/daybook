@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daybook">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Daybook</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212a;--line:#272c38;--text:#e9ebf1;--muted:#8b93a7;--accent:#6d5df5;--accent2:#5ec8e5;--danger:#ff5c7a;--ok:#34d399}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.hidden{display:none!important}
+body.veil header,body.veil main,body.veil .fab-row{filter:blur(22px)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;background:rgba(15,17,21,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top h1{flex:1;font-size:21px;margin:0;font-weight:800;letter-spacing:-.02em}
+.icon{background:none;border:0;color:var(--text);font-size:21px;padding:4px 7px;min-width:38px}
+.dot{width:12px;height:12px;border-radius:50%;background:#4b5163;border:0;padding:0;min-width:12px}
+.dot.on{background:var(--ok)} .dot.busy{background:var(--accent2);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+main{padding:12px 14px calc(120px + env(safe-area-inset-bottom));max-width:780px;margin:0 auto}
+input,select,textarea{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:2px 0 0}
+button,.btn{font:inherit;font-size:15px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:active,.btn:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+.primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-weight:700}
+.danger{color:var(--danger)!important}
+.small{font-size:13px!important;padding:6px 10px!important;border-radius:10px!important}
+.muted{color:var(--muted);font-size:13px}
+.searchrow{display:flex;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:14px}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;cursor:pointer}
+.card-top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.card p{margin:4px 0 8px;color:#c4c9d6;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}
+.tag{color:var(--accent2)}
+.empty{text-align:center;color:var(--muted);padding:44px 20px}
+.empty b{color:var(--text)}
+.fab-row{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:9}
+.fab{border-radius:999px;padding:13px 16px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}
+.fab.meet{background:var(--accent);border-color:var(--accent);color:#fff;flex:1;max-width:220px}
+.ed-meta{display:grid;grid-template-columns:130px 1fr;gap:8px}
+.ed-title{font-size:23px;font-weight:800;border:0;background:transparent;padding:12px 2px;letter-spacing:-.02em}
+.toolbar{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.toolbar button{padding:6px 12px;font-size:14px;white-space:nowrap}
+#edBody{min-height:30vh;resize:vertical;line-height:1.6}
+.preview{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:30vh}
+.preview h2,.preview h3,.preview h4{margin:10px 0 4px}
+.preview p{margin:4px 0}
+.preview blockquote{border-left:3px solid var(--accent);margin:6px 0;padding:2px 10px;color:#c4c9d6}
+a{color:var(--accent2)}
+.todo{display:flex;gap:10px;align-items:flex-start;margin:6px 0;color:var(--text)}
+.todo input:checked + span{text-decoration:line-through;color:var(--muted)}
+.section{margin-top:14px}
+.audio-sum{font-weight:700;margin:6px 0}
+.audio{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.audio-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.audio audio{width:100%;margin-top:8px}
+details{margin:8px 0} summary{cursor:pointer;color:var(--accent2);font-weight:600}
+.transcript{white-space:pre-wrap;font-size:14px;color:#c4c9d6;margin:8px 0;max-height:320px;overflow:auto;background:var(--card);border-radius:10px;padding:10px}
+.insights{background:linear-gradient(160deg,rgba(109,93,245,.16),rgba(94,200,229,.05));border:1px solid rgba(109,93,245,.45);border-radius:16px;padding:12px 14px;margin-top:16px}
+.insights.ai{background:var(--card);border-color:var(--line)}
+.insights h3{margin:0 0 6px} .insights h4{margin:12px 0 4px;color:var(--accent2);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.insights ul{margin:4px 0;padding-left:20px}
+.summary{font-weight:600}
+.event{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px;margin:6px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.actions .wide{grid-column:1/-1}
+label{display:block;margin:10px 0;font-size:14px;color:var(--muted)}
+label input,label select,label textarea{margin-top:4px}
+label.row{display:flex;gap:10px;align-items:flex-start;color:var(--text)}
+.settings h2{font-size:15px;margin:24px 0 4px;color:var(--accent2);text-transform:uppercase;letter-spacing:.06em}
+code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all;color:var(--text)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.overlay{position:fixed;inset:0;background:rgba(5,6,9,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 6px}
+.lens{display:grid;gap:8px;margin:10px 0}
+.lens button{text-align:left}
+/* recording screen */
+#recOverlay{background:#000;flex-direction:column;z-index:60}
+.rec-box{text-align:center;width:100%;max-width:380px}
+.rec-dot{width:14px;height:14px;border-radius:50%;background:#e11d48;margin:0 auto 14px;animation:blink 1.6s infinite}
+#recTime{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#recOverlay .btnrow{justify-content:center;margin-top:24px}
+#recOverlay.dim .rec-box{opacity:.18;transition:opacity .4s}
+#recOverlay.dim.wake .rec-box{opacity:1}
+#recOverlay.dim #recTime{font-size:30px;color:#666}
+#recOverlay.dim .rec-dot{background:#5a1020}
+#recMsg{color:#fbbf24;margin-top:10px}
+/* lock */
+#lock{background:var(--bg);z-index:80;flex-direction:column}
+#lock .box{width:100%;max-width:300px;text-align:center}
+#lock h2{margin:0 0 16px;font-weight:800}
+#pinInput{text-align:center;font-size:26px;letter-spacing:.4em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:90;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center}
+body.recording .toast{background:#222;color:#aaa}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="backBtn" class="icon hidden" aria-label="Back">‹</button>
+  <h1 id="title">Daybook</h1>
+  <button id="syncDot" class="dot" aria-label="Google connection"></button>
+  <button id="syncAllBtn" class="icon" aria-label="Sync with Drive">⇅</button>
+  <button id="lockBtn" class="icon hidden" aria-label="Lock">🔒</button>
+  <button id="settingsBtn" class="icon" aria-label="Settings">⚙︎</button>
+</header>
+
+<main>
+  <!-- LIST -->
+  <section id="listView">
+    <div class="searchrow">
+      <input id="search" type="search" placeholder="Search notes, meetings, transcripts…">
+      <button id="importListBtn" title="Import audio (Voice Memos, Files, Mac)">⤒</button>
+    </div>
+    <div id="filters" class="chips"></div>
+    <div id="noteList"></div>
+    <div id="empty" class="empty hidden">
+      <div style="font-size:40px">📒</div>
+      <p><b>Capture first, think later.</b><br><b>👥 Meeting</b> records long discussions in safe parts.<br><b>● Memo</b> is a quick voice thought. <b>⤒</b> imports audio files.<br>Set up keys in ⚙︎ Settings.</p>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editorView" class="hidden">
+    <div class="ed-meta">
+      <select id="edType"></select>
+      <input id="edTags" placeholder="tags, comma separated">
+    </div>
+    <input id="edPeople" class="hidden" placeholder="participants (optional)" style="margin-top:8px">
+    <input id="edTitle" class="ed-title" placeholder="Untitled">
+    <div class="toolbar">
+      <button data-pre="## ">H</button>
+      <button data-pre="- ">• List</button>
+      <button data-pre="- [ ] ">☐ To-do</button>
+      <button data-pre="> ">❝ Quote</button>
+      <button data-wrap="**">B</button>
+      <button id="previewToggle">👁 Preview</button>
+    </div>
+    <textarea id="edBody" placeholder="Write freely…&#10;## heading   - bullet   - [ ] to-do   > quote   **bold**"></textarea>
+    <div id="edPreview" class="preview hidden"></div>
+    <div id="audioList" class="section"></div>
+    <div id="insightsBox"></div>
+    <div class="actions">
+      <button id="insightBtn" class="primary wide">✨ Insights</button>
+      <button id="deepenBtn" class="wide">🧠 Think deeper with Claude / ChatGPT</button>
+      <button id="recHereBtn">🎙 Record more</button>
+      <button id="importHereBtn">⤒ Import audio</button>
+      <button id="scheduleBtn">📅 Schedule</button>
+      <button id="syncNoteBtn">☁︎ Save to Drive</button>
+      <button id="pinBtn">📌 Pin</button>
+      <button id="deleteBtn" class="danger">🗑 Delete</button>
+      <div id="driveLink" class="wide muted"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settingsView" class="hidden settings">
+    <h2>App lock</h2>
+    <p class="muted" id="lockStatus"></p>
+    <div class="btnrow"><button id="setPinBtn">Set PIN</button><button id="removePinBtn" class="danger">Remove PIN</button></div>
+    <label>Lock again after leaving the app<select id="sLockAfter">
+      <option value="0">Immediately</option><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option>
+    </select></label>
+
+    <h2>Google (Drive + Calendar)</h2>
+    <label>OAuth Client ID<input id="sClientId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label>
+    <p class="muted">Register this exact URL as <b>Authorized redirect URI</b> (and its domain as JavaScript origin):<br><code id="redirectUri"></code></p>
+    <label>Drive folder name<input id="sFolder" placeholder="Daybook"></label>
+    <label class="row"><input type="checkbox" id="sAutoSync"> Auto-save to Drive after recording / closing a note</label>
+    <div class="btnrow"><button id="connectBtn" class="primary">Connect Google</button><span id="gStatus" class="muted" style="align-self:center"></span></div>
+
+    <h2>Transcription — free (Whisper)</h2>
+    <label>Provider<select id="sTxProvider">
+      <option value="groqv3">Groq · whisper-large-v3 (free, best for Taglish)</option>
+      <option value="groq">Groq · whisper-large-v3-turbo (free, faster)</option>
+      <option value="openai">OpenAI · gpt-4o-mini-transcribe (paid)</option>
+      <option value="custom">Custom (OpenAI-compatible)</option>
+    </select></label>
+    <label>API key<input id="sTxKey" type="password" autocomplete="off"></label>
+    <label>Base URL<input id="sTxBase"></label>
+    <label>Model<input id="sTxModel"></label>
+    <label>Language (blank = auto-detect, best for Taglish)<input id="sTxLang" placeholder="auto"></label>
+    <label>Taglish style hint — write a sample sentence the way your team talks, with names &amp; jargon (keeps Tagalog + English as spoken)<textarea id="sVocab" rows="3"></textarea></label>
+    <label>Split long recordings every<select id="sSegMin"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label>
+
+    <h2>Notes & insights — free</h2>
+    <label>Provider<select id="sAiProvider">
+      <option value="groq">Groq (free tier)</option>
+      <option value="anthropic">Anthropic Claude API (paid)</option>
+      <option value="openai">OpenAI API (paid)</option>
+      <option value="custom">Custom (OpenAI-compatible)</option>
+    </select></label>
+    <label>API key (blank = reuse the transcription key)<input id="sAiKey" type="password" autocomplete="off"></label>
+    <label>Base URL<input id="sAiBase"></label>
+    <label>Model<input id="sAiModel" list="modelList"></label>
+    <datalist id="modelList"><option value="llama-3.3-70b-versatile"><option value="openai/gpt-oss-120b"><option value="openai/gpt-oss-20b"><option value="meta-llama/llama-4-scout-17b-16e-instruct"></datalist>
+    <label>Write notes in<select id="sNotesLang"><option>English</option><option>Taglish</option><option>Filipino</option></select></label>
+    <label class="row"><input type="checkbox" id="sAutoProcess"> After recording: auto transcribe → notes → Drive</label>
+
+    <div class="btnrow"><button id="saveSettingsBtn" class="primary">Save settings</button></div>
+
+    <h2>Data</h2>
+    <div class="btnrow">
+      <button id="pullBtn">⇣ Pull from Drive</button>
+      <button id="exportBtn">Export JSON</button>
+      <button id="importJsonBtn">Import JSON</button>
+    </div>
+    <p class="muted">Keys and notes stay on this device. Drive gets a private <b>Daybook</b> folder (Meetings, Notes, Audio + one backup file) that only this app can see. iPhone and Mac stay in step through that backup — tap ⇅.</p>
+    <p class="muted">Daybook v2.1</p>
+  </section>
+</main>
+
+<div class="fab-row" id="fabRow">
+  <button id="newNoteBtn" class="fab">＋ Note</button>
+  <button id="memoBtn" class="fab">● Memo</button>
+  <button id="meetingBtn" class="fab meet">👥 Meeting</button>
+</div>
+
+<input type="file" id="audioFile" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.webm,.ogg,.aac,.flac,.mp4" class="hidden">
+<input type="file" id="jsonFile" accept="application/json,.json" class="hidden">
+
+<div id="recOverlay" class="overlay hidden">
+  <div class="rec-box">
+    <div class="rec-dot"></div>
+    <div id="recTime">00:00:00</div>
+    <div id="recInfo" class="muted"></div>
+    <div id="recMsg" class="hidden"></div>
+    <div class="btnrow">
+      <button id="recMark">★ Mark</button>
+      <button id="recDim">◐</button>
+      <button id="recResume" class="primary hidden">▶ Resume</button>
+    </div>
+    <div class="btnrow">
+      <button id="recCancel" class="danger">Discard</button>
+      <button id="recStop" class="primary">■ End &amp; save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden"><div class="sheet" id="modalBody"></div></div>
+
+<div id="lock" class="overlay hidden">
+  <div class="box">
+    <h2>Daybook</h2>
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="PIN">
+    <div class="btnrow" style="justify-content:center"><button id="unlockBtn" class="primary">Unlock</button></div>
+    <button id="forgotBtn" class="small" style="background:none;border:0;color:var(--muted)">Forgot PIN?</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+/* =================== CONFIG =================== */
+const APP = 'Daybook';
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Manila';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events';
+const REDIRECT = location.origin + location.pathname;
+const TYPES = ['meeting','idea','thought','task','journal'];
+const TYPE_ICON = {meeting:'👥',idea:'💡',thought:'💭',task:'✅',journal:'📓'};
+const TX_PRESETS = {
+  groq:  {base:'https://api.groq.com/openai/v1', model:'whisper-large-v3-turbo'},
+  groqv3:{base:'https://api.groq.com/openai/v1', model:'whisper-large-v3'},
+  openai:{base:'https://api.openai.com/v1',      model:'gpt-4o-mini-transcribe'},
+  custom:{base:'', model:''}
+};
+const AI_PRESETS = {
+  groq:     {base:'https://api.groq.com/openai/v1', model:'llama-3.3-70b-versatile'},
+  anthropic:{base:'https://api.anthropic.com/v1',   model:'claude-haiku-5-5'},
+  openai:   {base:'https://api.openai.com/v1',      model:'gpt-5-mini'},
+  custom:   {base:'', model:''}
+};
+const DEFAULTS = {clientId:'', folder:'Daybook', autoSync:true,
+  txProvider:'groqv3', txKey:'', txBase:TX_PRESETS.groqv3.base, txModel:TX_PRESETS.groqv3.model, txLang:'',
+  vocab:'Okay, so ang agenda natin today ay yung BIM coordination. Let\'s check the deadline, tapos i-review natin yung clash detection report at yung ISO 19650 deliverables. Sige, noted po.',
+  segMin:10, aiProvider:'groq', aiKey:'', aiBase:AI_PRESETS.groq.base, aiModel:AI_PRESETS.groq.model,
+  notesLang:'English', autoProcess:true, lockAfter:60};
+const DRIVE = 'https://www.googleapis.com/drive/v3';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+let MAX_TX_BYTES = 24*1024*1024;   // free-tier upload limit is 25 MB; bigger files get split
+const CHUNK_CHARS = 9000;          // transcript chunk for free-tier token limits
+const MAX_FINAL_CHARS = 20000;
+
+/* =================== HELPERS =================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const arr = x => Array.isArray(x) ? x : [];
+const str = x => x == null ? '' : String(x);
+const sarr = x => arr(x).map(v => typeof v === 'string' ? v : (v && (v.text || v.point || v.name)) || JSON.stringify(v)).filter(Boolean);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(Math.floor(Math.abs(n))).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function localISO(d){ const off=-d.getTimezoneOffset(); return `${ymd(d)}T${hm(d)}:00${off>=0?'+':'-'}${pad(off/60)}:${pad(off%60)}`; }
+function fmtDate(t){ const d=new Date(t), now=new Date(); if(ymd(d)===ymd(now)) return 'Today '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); return d.toLocaleDateString([], {month:'short',day:'numeric', year: d.getFullYear()!==now.getFullYear()?'numeric':undefined}); }
+function fmtDur(s){ s=Math.round(s||0); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; }
+function hms(s){ s=Math.max(0, Math.round(s||0)); return `${pad(s/3600)}:${pad(s%3600/60)}:${pad(s%60)}`; }
+function fmtRange(a,b){ if(/^\d{4}-\d{2}-\d{2}$/.test(a)) return new Date(a+'T00:00').toDateString()+' · all day'; const s=new Date(a); if(isNaN(s)) return a; let out=s.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); if(b){ const e=new Date(b); if(!isNaN(e)) out+=' – '+e.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); } return out; }
+function slug(s){ return String(s||'Untitled').replace(/[\\/:*?"<>|#\n\r]/g,'').trim().slice(0,80) || 'Untitled'; }
+function extFor(m=''){ m=m.toLowerCase(); return m.includes('wav') ? 'wav' : m.includes('webm') ? 'webm' : m.includes('ogg') ? 'ogg' : m.includes('mpeg')||m.includes('mp3') ? 'mp3' : m.includes('flac') ? 'flac' : 'm4a'; }
+function mimeFromName(n=''){ const e=n.split('.').pop().toLowerCase(); return ({m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',mp3:'audio/mpeg',wav:'audio/wav',webm:'audio/webm',ogg:'audio/ogg',flac:'audio/flac'})[e] || 'audio/mp4'; }
+let toastT;
+function toast(msg, ms=2800){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'), ms); }
+async function jsonOrThrow(r, label='API'){
+  if(!r.ok){ let m=''; try{ const t=await r.text(); try{ const j=JSON.parse(t); m=j.error?.message||j.error||t; }catch{ m=t; } }catch{}
+    const e=new Error(`${label} ${r.status}: ${String(m).slice(0,200)}`); e.status=r.status; throw e; }
+  return r.json();
+}
+function waitMs(r, attempt){ const ra=Number(r.headers.get('retry-after')); return Math.min(90000, (ra>0 ? ra*1000 : 15000*(attempt+1)) + 500); }
+function splitText(text, size){
+  const paras=text.split(/\n{2,}/); const out=[]; let cur='';
+  for(let p of paras){
+    while(p.length>size){ if(cur){ out.push(cur); cur=''; } out.push(p.slice(0,size)); p=p.slice(size); }
+    if((cur+'\n\n'+p).length>size && cur){ out.push(cur); cur=p; } else cur = cur ? cur+'\n\n'+p : p;
+  }
+  if(cur) out.push(cur); return out;
+}
+
+/* =================== SETTINGS =================== */
+function getS(){ try{ return {...DEFAULTS, ...JSON.parse(localStorage.getItem('mv_settings')||'{}')}; }catch{ return {...DEFAULTS}; } }
+function setS(p){ const s={...getS(), ...p}; localStorage.setItem('mv_settings', JSON.stringify(s)); return s; }
+
+/* =================== INDEXEDDB =================== */
+let dbp;
+function db(){ return dbp ||= new Promise((res,rej)=>{ const r=indexedDB.open('mindvault',1);
+  r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('notes',{keyPath:'id'}); d.createObjectStore('audio',{keyPath:'id'}); };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idb(store, mode, fn){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction(store,mode); const req=fn(t.objectStore(store)); t.oncomplete=()=>res(req ? req.result : undefined); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); }
+const dbAll = s => idb(s,'readonly', st=>st.getAll());
+const dbGet = (s,k) => idb(s,'readonly', st=>st.get(k));
+const dbPut = (s,v) => idb(s,'readwrite', st=>st.put(v));
+const dbDel = (s,k) => idb(s,'readwrite', st=>st.delete(k));
+
+/* =================== STATE =================== */
+let notes=[], current=null, filter='all', dirty=false, saveTimer=null;
+const getNote = id => notes.find(x=>x.id===id);
+function norm(n){ n.tags=arr(n.tags); n.audios=arr(n.audios); n.markers=arr(n.markers); n.aiNotes=arr(n.aiNotes); n.participants=str(n.participants); n.body=str(n.body); n.title=str(n.title); if(!TYPES.includes(n.type)) n.type='thought'; return n; }
+function sortNotes(){ notes.sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0)) || (b.updatedAt-a.updatedAt)); }
+async function loadNotes(){ notes=(await dbAll('notes')).map(norm); sortNotes(); }
+function newNote(type='idea', title=''){ const t=Date.now(); return {id:uid(),type,title,body:'',tags:[],participants:'',createdAt:t,updatedAt:t,audios:[],markers:[],aiNotes:[],insights:null,driveMdId:null,driveLink:'',syncedAt:0,pinned:false}; }
+async function saveNote(n, {touch=true}={}){ if(touch) n.updatedAt=Date.now(); await dbPut('notes', JSON.parse(JSON.stringify(n))); if(!getNote(n.id)) notes.unshift(n); sortNotes(); }
+function getDeleted(){ try{ return JSON.parse(localStorage.getItem('mv_deleted')||'{}'); }catch{ return {}; } }
+async function deleteNote(n){ for(const a of n.audios) await dbDel('audio', a.id); await dbDel('notes', n.id); notes=notes.filter(x=>x.id!==n.id); const d=getDeleted(); d[n.id]=Date.now(); localStorage.setItem('mv_deleted', JSON.stringify(d)); }
+
+/* =================== VIEWS =================== */
+function show(v){
+  for(const id of ['listView','editorView','settingsView']) $('#'+id).classList.toggle('hidden', id!==v);
+  $('#backBtn').classList.toggle('hidden', v==='listView');
+  $('#fabRow').classList.toggle('hidden', v!=='listView');
+  $('#title').textContent = v==='settingsView' ? 'Settings' : v==='editorView' ? '' : APP;
+  if(v==='listView'){ current=null; sessionStorage.removeItem('mv_open'); renderList(); }
+  if(v==='settingsView') loadSettingsForm();
+  window.scrollTo(0,0);
+}
+const listVisible = () => !$('#listView').classList.contains('hidden');
+function renderFilters(){
+  const all=['all',...TYPES,'audio'];
+  $('#filters').innerHTML = all.map(f=>`<button class="chip ${f===filter?'on':''}" data-f="${f}">${f==='all'?'All':f==='audio'?'🎙 Audio':TYPE_ICON[f]+' '+cap(f)+(f==='meeting'?'s':'')}</button>`).join('');
+}
+function haystack(n){ return [n.title,n.body,n.participants,n.tags.join(' '),...n.audios.map(a=>a.transcript||''),n.insights?.summary||'',...arr(n.insights?.keyPoints),...arr(n.insights?.insights),...n.aiNotes.map(x=>x.text)].join(' ').toLowerCase(); }
+function matches(n,q){
+  if(filter==='audio' && !n.audios.length) return false;
+  if(filter!=='all' && filter!=='audio' && n.type!==filter) return false;
+  if(!q) return true; const h=haystack(n); return q.toLowerCase().split(/\s+/).every(w=>h.includes(w));
+}
+function renderList(){
+  renderFilters();
+  const q=$('#search').value.trim(); const list=notes.filter(n=>matches(n,q));
+  $('#noteList').innerHTML = list.map(n=>{
+    const snip=(n.insights?.summary || n.body || n.audios.find(a=>a.transcript)?.transcript || '').slice(0,180);
+    const synced = n.syncedAt && n.syncedAt>=n.updatedAt;
+    const dur = n.audios.reduce((s,a)=>s+(a.duration||0),0);
+    const rec = S && S.noteId===n.id;
+    return `<article class="card" data-id="${n.id}">
+      <div class="card-top"><span>${TYPE_ICON[n.type]||'📝'} ${esc(n.title||'Untitled')}</span>${rec?'<span style="color:#e11d48">● REC</span>':n.pinned?'<span>📌</span>':''}</div>
+      ${snip?`<p>${esc(snip)}</p>`:''}
+      <div class="card-meta"><span>${fmtDate(n.updatedAt)}</span>${n.audios.length?`<span>🎙 ${fmtDur(dur)}</span>`:''}${n.insights?'<span>✨</span>':''}${n.aiNotes.length?'<span>🧠</span>':''}${synced?'<span>☁︎</span>':''}${n.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
+    </article>`;}).join('') || (notes.length?'<p class="muted" style="text-align:center;padding:30px">No matches.</p>':'');
+  $('#empty').classList.toggle('hidden', notes.length>0);
+}
+
+/* =================== EDITOR =================== */
+function openNote(n){
+  current=n; dirty=false;
+  $('#edType').value=n.type; $('#edTitle').value=n.title; $('#edTags').value=n.tags.join(', '); $('#edBody').value=n.body; $('#edPeople').value=n.participants;
+  show('editorView'); current=n; sessionStorage.setItem('mv_open', n.id);
+  setPreview(false); renderAudios(); renderInsights(); renderEditorMeta();
+}
+function renderEditorMeta(){
+  if(!current) return;
+  const meeting=current.type==='meeting';
+  $('#edPeople').classList.toggle('hidden', !meeting);
+  $('#insightBtn').textContent = current.insights ? (meeting?'↻ Rewrite meeting notes':'↻ Refresh insights') : (meeting?'📝 Write meeting notes':'✨ Insights');
+  $('#pinBtn').textContent = current.pinned ? '📌 Unpin' : '📌 Pin';
+  $('#driveLink').innerHTML = current.driveLink ? `☁︎ In Drive: <a href="${esc(current.driveLink)}" target="_blank" rel="noopener">open file ↗</a> · synced ${current.syncedAt?fmtDate(current.syncedAt):'—'}` : '';
+}
+function pullFields(){ if(!current) return; current.title=$('#edTitle').value; current.type=$('#edType').value; current.participants=$('#edPeople').value; current.tags=$('#edTags').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean); current.body=$('#edBody').value; }
+function onEdit(){ if(!current) return; pullFields(); dirty=true; clearTimeout(saveTimer); const n=current; saveTimer=setTimeout(()=>{ saveNote(n); dirty=false; },500); renderEditorMeta(); }
+async function closeEditor(){
+  if(!current) return show('listView');
+  clearTimeout(saveTimer); pullFields(); const n=current;
+  const isEmpty = !n.title.trim() && !n.body.trim() && !n.audios.length && !(S && S.noteId===n.id);
+  if(isEmpty){ await dbDel('notes', n.id); notes=notes.filter(x=>x.id!==n.id); }
+  else if(dirty){ await saveNote(n); }
+  dirty=false; show('listView');
+  if(!isEmpty && getS().autoSync && token() && n.updatedAt>(n.syncedAt||0) && !(S && S.noteId===n.id)){
+    setDot('busy'); syncNote(n).then(()=>{ if(listVisible()) renderList(); }).catch(e=>toast(e.message)).finally(()=>setDot());
+  }
+}
+function setPreview(on){
+  $('#edBody').classList.toggle('hidden', on); $('#edPreview').classList.toggle('hidden', !on);
+  $('#previewToggle').textContent = on ? '✎ Edit' : '👁 Preview';
+  if(on){ pullFields(); $('#edPreview').innerHTML = mdToHtml(current.body) || '<p class="muted">Nothing written yet.</p>'; }
+}
+function inline(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function mdToHtml(text){
+  return String(text||'').split('\n').map((l,i)=>{ let m;
+    if((m=l.match(/^\s*[-*] \[( |x|X)\] (.*)$/))) return `<label class="todo"><input type="checkbox" data-line="${i}" ${m[1].trim()?'checked':''}><span>${inline(m[2])}</span></label>`;
+    if((m=l.match(/^(#{1,3}) (.*)$/))) return `<h${m[1].length+1}>${inline(m[2])}</h${m[1].length+1}>`;
+    if((m=l.match(/^\s*[-*] (.*)$/))) return `<div>• ${inline(m[1])}</div>`;
+    if((m=l.match(/^> ?(.*)$/))) return `<blockquote>${inline(m[1])}</blockquote>`;
+    if(!l.trim()) return '<div style="height:8px"></div>';
+    return `<p>${inline(l)}</p>`; }).join('');
+}
+function insertPrefix(p){ const ta=$('#edBody'), v=ta.value, s=ta.selectionStart; const ls=v.lastIndexOf('\n', s-1)+1; ta.value=v.slice(0,ls)+p+v.slice(ls); ta.selectionStart=ta.selectionEnd=s+p.length; ta.focus(); onEdit(); }
+function wrapSel(w){ const ta=$('#edBody'), v=ta.value, a=ta.selectionStart, b=ta.selectionEnd; ta.value=v.slice(0,a)+w+v.slice(a,b)+w+v.slice(b); ta.selectionStart=a+w.length; ta.selectionEnd=b+w.length; ta.focus(); onEdit(); }
+function appendToBody(text){ const ta=$('#edBody'); ta.value=(ta.value.trim()?ta.value.trimEnd()+'\n\n':'')+text; onEdit(); }
+
+/* ---- transcript ---- */
+function fullTranscript(n){
+  const auds=[...n.audios].sort((a,b)=>a.createdAt-b.createdAt);
+  const sessions=new Set(auds.map(a=>a.sessionStart||a.id)); const multi=sessions.size>1;
+  return auds.filter(a=>a.transcript).map((a,i)=>{
+    let label;
+    if(a.offset!=null) label = `[${multi?new Date(a.sessionStart).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' +':''}${hms(a.offset)}]`;
+    else label = `[${a.imported?esc(a.imported):'Recording '+(i+1)} · ${new Date(a.createdAt).toLocaleString()}]`;
+    return label+' '+a.transcript;
+  }).join('\n\n');
+}
+
+/* ---- audio list ---- */
+function renderAudios(){
+  const n=current; if(!n || !n.audios.length){ $('#audioList').innerHTML=''; return; }
+  const auds=[...n.audios].sort((a,b)=>a.createdAt-b.createdAt);
+  const total=auds.reduce((s,a)=>s+(a.duration||0),0), done=auds.filter(a=>a.transcript).length;
+  const working=auds.some(a=>inQueue(a.id)) || (S && S.noteId===n.id);
+  const tr=fullTranscript(n);
+  const rows=auds.map((a,k)=>`
+    <div class="audio" data-aid="${a.id}">
+      <div class="audio-head">
+        <button class="small" data-act="play">▶︎</button>
+        <span>${a.imported?esc(a.imported):'Part '+(k+1)}${a.offset!=null?' · '+hms(a.offset):''} · ${fmtDur(a.duration)}</span>
+        <span>${a.transcript?'✓':a.txError?'⚠︎':inQueue(a.id)?'⏳':'·'}</span>
+        <span style="flex:1"></span>
+        <button class="small" data-act="tx" title="Transcribe again">${a.transcript?'↻':'📝'}</button>
+        <button class="small danger" data-act="del">✕</button>
+      </div>
+      ${a.txError&&!a.transcript?`<div class="muted">⚠︎ ${esc(a.txError)}</div>`:''}
+      <audio controls class="hidden" playsinline></audio>
+    </div>`).join('');
+  $('#audioList').innerHTML = `
+    <div class="audio-sum">🎙 ${fmtDur(total)} · ${auds.length} part${auds.length>1?'s':''} · ${done}/${auds.length} transcribed ${working?'⏳':''}</div>
+    <details ${auds.length<=3?'open':''}><summary>Audio parts</summary>${rows}</details>
+    ${n.markers.length?`<div class="muted">★ Marked moments: ${n.markers.map(m=>hms(m.t)).join(', ')}</div>`:''}
+    ${tr?`<details><summary>📄 Full transcript</summary><div class="transcript">${esc(tr)}</div>
+      <div class="btnrow"><button class="small" data-all="insert">↧ Insert into note</button><button class="small" data-all="copy">⧉ Copy</button></div></details>`:''}`;
+}
+async function getAudioBlob(a){
+  const rec = await dbGet('audio', a.id);
+  if(rec) return new Blob([rec.buf], {type: rec.mime || a.mime});
+  if(a.driveId && token()){ const r=await gfetch(`${DRIVE}/files/${a.driveId}?alt=media`); const blob=await r.blob(); await dbPut('audio',{id:a.id, buf:await blob.arrayBuffer(), mime:a.mime}); return new Blob([blob],{type:a.mime}); }
+  return null;
+}
+
+/* ---- notes / insights render ---- */
+function ul(title, items){ items=sarr(items); return items.length ? `<h4>${title}</h4><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''; }
+function renderInsights(){
+  const n=current; if(!n) return; const i=n.insights; let html='';
+  if(i){
+    const meeting=i.kind==='meeting', acts=arr(i.actions), evs=arr(i.events);
+    html += `<div class="insights">
+      <h3>${meeting?'📝 Meeting notes':'✨ Insights'}</h3>
+      ${i.summary?`<p class="summary">${esc(i.summary)}</p>`:''}
+      ${arr(i.attendees).length?`<p class="muted">👥 ${esc(sarr(i.attendees).join(', '))}</p>`:''}
+      ${ul('Key points', i.keyPoints)}
+      ${ul('Decisions', i.decisions)}
+      ${acts.length?`<h4>Action items</h4>${acts.map((a,k)=>`<label class="todo"><input type="checkbox" data-act-i="${k}" ${a.done?'checked':''}><span>${a.owner?`<b>${esc(a.owner)}</b> — `:''}${esc(a.task)}${a.due?` <span class="muted">· ${esc(a.due)}</span>`:''}</span></label>`).join('')}<button class="small" id="actToBody">↧ Copy actions into note</button>`:''}
+      ${ul('Risks & blockers', i.risks)}
+      ${ul(meeting?'Strategic insights':'Key insights', i.insights)}
+      ${evs.length?`<h4>Schedule</h4>${evs.map((e,k)=>`<div class="event"><div><b>${esc(e.title)}</b><div class="muted">${esc(fmtRange(e.start,e.end))}</div></div>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">✓ Open ↗</a>`:`<button class="small" data-ev="${k}">＋ Calendar</button>`}</div>`).join('')}`:''}
+      ${ul(meeting?'Open questions':'Questions to sharpen this', i.questions)}
+      ${i.generatedAt?`<div class="muted" style="margin-top:8px">Generated ${fmtDate(i.generatedAt)}</div>`:''}
+    </div>`;
+  }
+  if(n.aiNotes.length){
+    html += `<div class="insights ai"><h3>🧠 From Claude / ChatGPT</h3>${n.aiNotes.map((x,k)=>`
+      <details><summary>${esc(x.source)}${x.lens?' · '+esc(x.lens):''} · ${fmtDate(x.at)}</summary><div class="transcript">${esc(x.text)}</div><button class="small danger" data-ai-del="${k}">Remove</button></details>`).join('')}</div>`;
+  }
+  $('#insightsBox').innerHTML = html;
+}
+function refreshIfOpen(n){
+  if(!(current && n && current.id===n.id)) { if(listVisible()) renderList(); return; }
+  if(document.activeElement!==$('#edTitle')) $('#edTitle').value=n.title;
+  $('#edType').value=n.type; $('#edTags').value=n.tags.join(', ');
+  if(document.activeElement!==$('#edBody')) $('#edBody').value=n.body;
+  renderAudios(); renderInsights(); renderEditorMeta();
+}
+
+/* =================== RECORDING (segmented = no length limit) =================== */
+let S=null, wakeLock=null, recWakeT=null;
+const IS_SAFARI = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);
+function pickMime(){ if(typeof MediaRecorder==='undefined') return ''; const order = IS_SAFARI ? ['audio/mp4','audio/webm;codecs=opus','audio/webm'] : ['audio/webm;codecs=opus','audio/webm','audio/mp4']; return order.find(m=>MediaRecorder.isTypeSupported?.(m)) || ''; }
+const getMic = () => navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+async function startSession({note, kind, dim}){
+  if(S){ toast('Already recording'); return; }
+  if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==='undefined'){ toast('Recording not supported in this browser. Use Safari or Chrome.'); return; }
+  let stream; try{ stream=await getMic(); }catch{ toast('Microphone blocked — allow it in Settings › Safari › Microphone (or browser site settings).',5000); return; }
+  const isNew=!getNote(note.id); await saveNote(note);
+  S={noteId:note.id, kind, stream, mime:pickMime(), sessionStart:Date.now(), recorder:null, done:[], segIds:[], interrupted:false, isNew, dim:!!dim};
+  watchTrack(); startSegment();
+  S.rotate=setInterval(rotateSegment, Math.max(0.05, Number(getS().segMin)||10)*60000);
+  S.tick=setInterval(tick, 500);
+  const o=$('#recOverlay'); o.classList.remove('hidden'); o.classList.toggle('dim', S.dim); document.body.classList.add('recording');
+  $('#recMsg').classList.add('hidden'); $('#recResume').classList.add('hidden'); tick(); updateRecInfo();
+  try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch{}
+}
+function watchTrack(){ const t=S.stream.getAudioTracks()[0]; if(t) t.onended=()=>handleInterrupt(); }
+function startSegment(){
+  const s=S; let r;
+  try{ r=new MediaRecorder(s.stream, s.mime?{mimeType:s.mime, audioBitsPerSecond:64000}:undefined); }catch{ r=new MediaRecorder(s.stream); }
+  const chunks=[], segStart=Date.now();
+  r.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  s.done.push(new Promise(res=>{ r.onstop=()=>{ finalizeSegment(s, chunks, segStart, Date.now(), r.mimeType).catch(e=>toast('Save failed: '+e.message,5000)).finally(res); }; }));
+  r.onerror=()=>handleInterrupt();
+  r.start(1000); s.recorder=r;
+}
+function rotateSegment(){ if(!S || S.interrupted) return; const old=S.recorder; startSegment(); try{ old.stop(); }catch{} }
+async function finalizeSegment(s, chunks, start, end, mimeType){
+  if(!chunks.length) return;
+  const blob=new Blob(chunks, {type: mimeType || chunks[0].type || 'audio/mp4'}); if(blob.size<1500) return;
+  const n=getNote(s.noteId); if(!n) return;
+  const a={id:uid(), mime:blob.type, duration:(end-start)/1000, transcript:'', driveId:null, createdAt:start, offset:(start-s.sessionStart)/1000, sessionStart:s.sessionStart};
+  await dbPut('audio', {id:a.id, buf:await blob.arrayBuffer(), mime:blob.type});
+  n.audios.push(a); s.segIds.push(a.id); await saveNote(n);
+  if(getS().txKey) enqueueTx(n.id, a.id);
+  refreshIfOpen(n); updateRecInfo();
+}
+function tick(){ if(!S) return; $('#recTime').textContent = hms((Date.now()-S.sessionStart)/1000); }
+function updateRecInfo(){ if(!S) return; const n=getNote(S.noteId); if(!n) return; const mine=n.audios.filter(a=>S.segIds.includes(a.id)); const t=mine.filter(a=>a.transcript).length;
+  $('#recInfo').textContent = `${S.kind==='meeting'?'Meeting':'Memo'} · ${mine.length} part${mine.length===1?'':'s'} saved · ${t} transcribed`; }
+function handleInterrupt(){
+  if(!S || S.interrupted) return; S.interrupted=true; clearInterval(S.rotate);
+  try{ if(S.recorder && S.recorder.state!=='inactive') S.recorder.stop(); }catch{}
+  S.stream?.getTracks().forEach(t=>t.stop());
+  $('#recMsg').textContent='Mic was paused by the device (app left, call, or screen lock). Everything so far is saved.';
+  $('#recMsg').classList.remove('hidden'); $('#recResume').classList.remove('hidden');
+  $('#recOverlay').classList.add('wake');
+}
+async function resumeSession(){
+  if(!S) return;
+  try{ S.stream=await getMic(); }catch{ toast('Microphone blocked'); return; }
+  S.interrupted=false; watchTrack(); startSegment();
+  S.rotate=setInterval(rotateSegment, Math.max(0.05, Number(getS().segMin)||10)*60000);
+  $('#recMsg').classList.add('hidden'); $('#recResume').classList.add('hidden');
+  try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch{}
+}
+async function stopSession(save){
+  const s=S; if(!s) return; S=null;
+  clearInterval(s.rotate); clearInterval(s.tick);
+  $('#recOverlay').classList.add('hidden'); document.body.classList.remove('recording');
+  try{ wakeLock?.release(); }catch{} wakeLock=null;
+  if(s.recorder && s.recorder.state!=='inactive'){ try{ s.recorder.requestData?.(); }catch{} try{ s.recorder.stop(); }catch{} }
+  await Promise.all(s.done); s.stream?.getTracks().forEach(t=>t.stop());
+  const n=getNote(s.noteId); if(!n) return;
+  if(!save){
+    txQueue=txQueue.filter(j=>!s.segIds.includes(j.audioId));
+    for(const id of s.segIds) await dbDel('audio', id);
+    n.audios=n.audios.filter(a=>!s.segIds.includes(a.id)); n.markers=n.markers.filter(m=>m.sessionStart!==s.sessionStart);
+    if(s.isNew && !n.audios.length && !n.body.trim()){ await dbDel('notes', n.id); notes=notes.filter(x=>x.id!==n.id); if(current?.id===n.id) show('listView'); }
+    else await saveNote(n);
+    if(listVisible()) renderList(); else refreshIfOpen(n);
+    toast('Recording discarded'); return;
+  }
+  toast(`Saved ✓ ${fmtDur((Date.now()-s.sessionStart)/1000)}`);
+  if(s.kind==='meeting' && current?.id!==n.id) openNote(n); else refreshIfOpen(n);
+  afterSession(n.id, s.kind);
+}
+function addMarker(){ if(!S) return; const n=getNote(S.noteId); const t=(Date.now()-S.sessionStart)/1000; n.markers.push({t, sessionStart:S.sessionStart}); saveNote(n); toast('★ Marked '+hms(t)); }
+
+/* =================== IMPORT AUDIO =================== */
+function probeDuration(blob){ return new Promise(res=>{ const el=document.createElement('audio'); const u=URL.createObjectURL(blob); el.preload='metadata'; el.onloadedmetadata=()=>{ const d=el.duration; URL.revokeObjectURL(u); res(isFinite(d)?d:0); }; el.onerror=()=>{ URL.revokeObjectURL(u); res(0); }; el.src=u; setTimeout(()=>res(0),8000); }); }
+let importTarget=null;
+async function importAudio(file){
+  if(!file) return;
+  const target=importTarget; importTarget=null;
+  const n = target || newNote('meeting', file.name.replace(/\.[^.]+$/,''));
+  const mime = file.type || mimeFromName(file.name);
+  const blob = new Blob([await file.arrayBuffer()], {type:mime});
+  const a = {id:uid(), mime, duration:await probeDuration(blob), transcript:'', driveId:null, createdAt:Date.now(), offset:null, imported:file.name};
+  await dbPut('audio', {id:a.id, buf:await blob.arrayBuffer(), mime});
+  n.audios.push(a); await saveNote(n);
+  if(target) refreshIfOpen(n); else openNote(n);
+  toast(`Imported ${file.name} (${(blob.size/1048576).toFixed(1)} MB)`);
+  if(blob.size>MAX_TX_BYTES && /iPhone|iPad/.test(navigator.userAgent) && a.duration>5400) toast('Very long file — if the phone struggles, transcribe it on the Mac instead.',6000);
+  if(getS().txKey){ enqueueTx(n.id, a.id); if(getS().autoProcess) afterSession(n.id, n.type==='meeting'?'meeting':'memo'); }
+  else toast('Add a Groq key in Settings to transcribe.',4000);
+}
+// Long files: decode → 16 kHz mono → WAV chunks under the free 25 MB limit
+async function decodeMono(blob){
+  const buf=await blob.arrayBuffer(); const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext; let ctx;
+  for(const sr of [16000,22050,44100]){ try{ ctx=new OAC(1, sr, sr); break; }catch{} }
+  const audio=await new Promise((res,rej)=>{ const p=ctx.decodeAudioData(buf, res, rej); if(p && p.then) p.then(res, rej); });
+  return {data:audio.getChannelData(0), sr:audio.sampleRate};
+}
+function encodeWav(samples, sr){
+  const buf=new ArrayBuffer(44+samples.length*2), v=new DataView(buf), w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+samples.length*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,samples.length*2,true);
+  for(let i=0,o=44;i<samples.length;i++,o+=2){ const x=Math.max(-1,Math.min(1,samples[i])); v.setInt16(o, x<0?x*0x8000:x*0x7FFF, true); }
+  return new Blob([buf], {type:'audio/wav'});
+}
+async function splitAudio(blob){
+  const {data, sr}=await decodeMono(blob);
+  const per=Math.floor(Math.min(600, (MAX_TX_BYTES-1000)/(sr*2))*sr); const out=[];
+  for(let i=0;i<data.length;i+=per) out.push({offset:i/sr, blob:encodeWav(data.subarray(i, Math.min(i+per, data.length)), sr)});
+  return out;
+}
+
+/* =================== TRANSCRIPTION (queue, free-tier aware) =================== */
+let txQueue=[], txBusy=false;
+const inQueue = id => txQueue.some(j=>j.audioId===id);
+function enqueueTx(noteId, audioId){ if(!inQueue(audioId)) txQueue.push({noteId, audioId}); runTx(); }
+async function runTx(){
+  if(txBusy) return; txBusy=true; setDot();
+  try{
+    while(txQueue.length){
+      const job=txQueue[0]; const n=getNote(job.noteId); const a=n?.audios.find(x=>x.id===job.audioId);
+      if(n && a && !a.transcript){
+        try{ await transcribeAudio(n, a); }
+        catch(e){ a.txError=e.message; await saveNote(n,{touch:false}); if(!S) toast(e.message,5000); }
+        refreshIfOpen(n); updateRecInfo();
+      }
+      txQueue.shift();
+    }
+  } finally { txBusy=false; setDot(); }
+}
+const txIdle = () => new Promise(res=>{ const c=()=> (!txBusy && !txQueue.length) ? res() : setTimeout(c,600); c(); });
+async function transcribeAudio(n, a){
+  const blob=await getAudioBlob(a); if(!blob) throw new Error('Audio not on this device — connect Google to fetch it');
+  a.txError=''; a.transcript=await transcribe(blob); await saveNote(n);
+}
+async function transcribe(blob){
+  if(!getS().txKey) throw new Error('Add a transcription API key in Settings');
+  if(blob.size<=MAX_TX_BYTES) return txRequest(blob);
+  if(!S) toast('Long file — splitting into parts…',8000);
+  const parts=await splitAudio(blob); const out=[];
+  for(let i=0;i<parts.length;i++){ if(!S) toast(`Transcribing part ${i+1}/${parts.length}…`,60000); out.push(`[${hms(parts[i].offset)}] `+await txRequest(parts[i].blob)); }
+  return out.join('\n\n');
+}
+async function txRequest(blob){
+  const s=getS();
+  for(let attempt=0;;attempt++){
+    const fd=new FormData(); fd.append('file', blob, 'audio.'+extFor(blob.type)); fd.append('model', s.txModel); fd.append('response_format','json');
+    if(s.txLang) fd.append('language', s.txLang);
+    if(s.vocab) fd.append('prompt', s.vocab.slice(0,800));
+    const r=await fetch(s.txBase.replace(/\/$/,'')+'/audio/transcriptions', {method:'POST', headers:{Authorization:'Bearer '+s.txKey}, body:fd});
+    if(r.status===429 && attempt<8){ const w=waitMs(r,attempt); if(!S) toast(`Free-tier pause… resuming in ${Math.round(w/1000)}s`, w); await sleep(w); continue; }
+    const j=await jsonOrThrow(r,'Transcription'); return str(j.text).trim();
+  }
+}
+
+/* =================== NOTES + INSIGHTS (free LLM, map-reduce for long meetings) =================== */
+const aiKey = s => s.aiKey || s.txKey;
+function nowLine(){ const now=new Date(); return `Current local date/time: ${localISO(now)} (${now.toLocaleDateString('en-US',{weekday:'long'})}), timezone ${TZ}.`; }
+function meetingPrompt(){ const L=getS().notesLang; return `You are an expert meeting secretary and strategic chief of staff.
+The input is a meeting or discussion transcript that may mix Tagalog, English (Taglish) and other languages. Speech-to-text may contain errors: infer the intended meaning and fix obvious mis-hearings of names and technical terms.
+Write the notes in ${L}. Be precise. Never invent facts, names, numbers or dates not supported by the input; if an owner or due date is unclear use null.
+${nowLine()}
+Return ONLY a JSON object with exactly these keys:
+{"title":"short specific title (max 8 words)",
+ "summary":"3-5 sentences: purpose, outcome, what matters most",
+ "attendees":["names mentioned or given"],
+ "key_points":["main discussion points"],
+ "decisions":["decisions made"],
+ "actions":[{"task":"concrete action","owner":"name or null","due":"YYYY-MM-DD or null"}],
+ "risks":["risks, blockers, concerns raised or clearly implied"],
+ "open_questions":["unresolved questions"],
+ "insights":["2-4 deeper strategic observations: patterns, misalignments, opportunities, what was NOT said"],
+ "events":[{"title":"...","start":"ISO 8601 with offset, or YYYY-MM-DD","end":"ISO 8601 or null","description":"..."}],
+ "tags":["1-5 lowercase tags"]}
+Only add events for a specific date/time that was stated or clearly implied (e.g. "next Monday 9am"); resolve relative dates from the current date; default 1 hour. Use [] when nothing applies.`; }
+function insightPrompt(){ const L=getS().notesLang; return `You are a sharp, honest thinking partner for a busy professional and content creator.
+Turn the user's raw note and voice transcripts (may be Tagalog, English or Taglish) into clear insight. Go deeper than restating: find the core idea, patterns, risks and the next best move. Write in ${L}. Be concise.
+${nowLine()}
+Return ONLY a JSON object with exactly these keys:
+{"title":"short clear title (max 8 words)","type":"idea|thought|task|journal|meeting","tags":["1-5 lowercase tags"],
+ "summary":"2-3 sentences","key_points":[],"insights":["3-5 non-obvious insights, implications or risks"],
+ "actions":[{"task":"concrete next action","owner":null,"due":"YYYY-MM-DD or null"}],
+ "events":[{"title":"...","start":"ISO 8601 with offset, or YYYY-MM-DD","end":"ISO 8601 or null","description":"..."}],
+ "open_questions":["1-2 challenging questions that would sharpen the thinking"]}
+Only add events when a specific date/time is stated or clearly implied. Use [] when nothing applies.`; }
+const MAP_PROMPT = `You are condensing one part of a long meeting/discussion transcript (Tagalog/English/Taglish) so it can be summarized later.
+Write dense English bullet notes capturing: topics discussed, facts and numbers, decisions, action items (with owner and date if said), concerns, open questions. Keep names. Keep [hh:mm:ss] timestamps for important moments. No preamble, no conclusion.`;
+async function callLLM(system, user, {json=true, maxTokens=2500}={}){
+  const s=getS(), key=aiKey(s); if(!key) throw new Error('Add an API key in Settings (the free Groq key works for both)');
+  const base=s.aiBase.replace(/\/$/,'');
+  for(let attempt=0;;attempt++){
+    let r;
+    if(s.aiProvider==='anthropic'){
+      r=await fetch(base+'/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:s.aiModel, max_tokens:maxTokens, system, messages:[{role:'user',content:user}]})});
+    } else {
+      const body={model:s.aiModel, messages:[{role:'system',content:system},{role:'user',content:user}]};
+      if(s.aiProvider==='openai') body.max_completion_tokens=Math.max(maxTokens,8000); else body.max_tokens=maxTokens;
+      if(json) body.response_format={type:'json_object'};
+      r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body)});
+    }
+    if(r.status===429 && attempt<8){ const w=waitMs(r,attempt); toast(`Free-tier pause… resuming in ${Math.round(w/1000)}s`, w); await sleep(w); continue; }
+    if(r.status===400 && json && attempt===0 && s.aiProvider!=='anthropic'){ json=false; continue; } // model refused JSON mode → plain text, parsed below
+    const j=await jsonOrThrow(r, s.aiProvider==='anthropic'?'Claude':'AI');
+    return s.aiProvider==='anthropic' ? arr(j.content).map(c=>c.text||'').join('') : str(j.choices?.[0]?.message?.content);
+  }
+}
+function parseJSON(t){ try{ return JSON.parse(t); }catch{ const m=String(t).match(/\{[\s\S]*\}/); if(m){ try{ return JSON.parse(m[0]); }catch{} } throw new Error('AI returned an unreadable answer — tap again'); } }
+async function condense(text){
+  let material=text, round=0;
+  while(material.length>MAX_FINAL_CHARS && round<3){
+    const chunks=splitText(material, CHUNK_CHARS), outs=[];
+    for(let i=0;i<chunks.length;i++){ toast(`Reading part ${i+1}/${chunks.length}…`,120000); outs.push(await callLLM(MAP_PROMPT, `Part ${i+1} of ${chunks.length}:\n\n${chunks[i]}`, {json:false, maxTokens:1200})); }
+    material=outs.map((p,i)=>`--- Part ${i+1} ---\n${p}`).join('\n\n'); round++;
+  }
+  return {material, condensed: round>0};
+}
+async function generateNotes(n){
+  const meeting=n.type==='meeting', tr=fullTranscript(n);
+  const head=[`Title: ${n.title||'(none)'}`, `Type: ${n.type}`];
+  if(n.participants) head.push('Participants: '+n.participants);
+  if(n.tags.length) head.push('Tags: '+n.tags.join(', '));
+  if(n.markers.length) head.push('Moments the user flagged as important: '+n.markers.map(m=>`[${hms(m.t)}]`).join(', '));
+  const bodyTxt = n.body.trim() && n.body.trim()!==tr.trim() && !tr.includes(n.body.trim()) ? n.body.trim() : '';
+  let source = [bodyTxt?'Written notes:\n'+bodyTxt:'', tr?'Transcript:\n'+tr:''].filter(Boolean).join('\n\n');
+  if(source.replace(/\s/g,'').length<20) throw new Error('Write or record a bit more first');
+  const {material, condensed}=await condense(source);
+  toast(meeting?'Writing meeting notes…':'Generating insights…',120000);
+  const j=parseJSON(await callLLM(meeting?meetingPrompt():insightPrompt(), head.join('\n')+'\n\n'+(condensed?'Condensed notes from a long transcript, in order:\n\n':'')+material, {json:true, maxTokens:3000}));
+  const old=n.insights;
+  const ins={kind:meeting?'meeting':'note', summary:str(j.summary), attendees:sarr(j.attendees), keyPoints:sarr(j.key_points), decisions:sarr(j.decisions),
+    insights:sarr(j.insights), risks:sarr(j.risks), questions:sarr(j.open_questions||j.questions),
+    actions:arr(j.actions).map(x=>typeof x==='string'?{task:x}:(x||{})).map(x=>({task:str(x.task), owner:x.owner&&x.owner!=='null'?str(x.owner):'', due:x.due&&x.due!=='null'?str(x.due):'', done:false})).filter(x=>x.task),
+    events:arr(j.events).filter(e=>e&&e.title&&e.start).map(e=>({title:str(e.title), start:str(e.start), end:e.end?str(e.end):null, description:str(e.description)})),
+    generatedAt:Date.now()};
+  arr(old?.events).filter(e=>e.link).forEach(e=>ins.events.unshift(e));
+  n.insights=ins;
+  const autoNamed=!n.title.trim() || /^(Voice note|Meeting) ·/.test(n.title);
+  if(autoNamed && j.title) n.title=str(j.title);
+  if(!meeting && autoNamed && TYPES.includes(j.type)) n.type=j.type;
+  n.tags=[...new Set([...n.tags, ...sarr(j.tags).map(t=>t.toLowerCase().replace(/^#/,''))])].slice(0,8);
+  await saveNote(n);
+}
+async function afterSession(noteId, kind){
+  const s=getS(); if(!s.autoProcess) return;
+  if(!s.txKey){ toast('Saved. Add a Groq key in Settings to transcribe.',4000); return; }
+  setDot('busy'); toast('Finishing transcription…',120000);
+  try{
+    await txIdle();
+    const n=getNote(noteId); if(!n) return;
+    if(kind==='memo' && !n.body.trim()){ n.body=[...n.audios].sort((a,b)=>a.createdAt-b.createdAt).map(a=>a.transcript).filter(Boolean).join('\n\n'); await saveNote(n); }
+    if(n.audios.some(a=>a.transcript) || n.body.trim()){ await generateNotes(n); refreshIfOpen(n); }
+    if(s.autoSync && token()){ toast('Saving to Drive…',60000); await syncNote(n); await backupJson(); }
+    toast(kind==='meeting' ? '✓ Meeting notes ready' : '✓ Done');
+  }catch(e){ toast(e.message,6000); }
+  finally{ setDot(); const n=getNote(noteId); if(n) refreshIfOpen(n); }
+}
+
+/* =================== CLAUDE / CHATGPT HANDOFF (free via your apps) =================== */
+const LENSES = [
+  {id:'plan', label:'🧭 Strategic plan', ask:'Act as my chief of staff. From this meeting/note, build a STRATEGIC PLAN: the real goal, the top 3 priorities (80/20), milestones with dates, owners, resources needed, and what to stop doing. End with the single next action for today.'},
+  {id:'risks', label:'⚠️ Gaps & risks', ask:'Act as a blunt senior reviewer. Find the GAPS and RISKS: unclear decisions, missing owners or dates, hidden assumptions, contradictions, and technical, commercial and people risks. Rank them by impact and give a fix for each.'},
+  {id:'actions', label:'✅ Action plan + schedule', ask:'Turn this into an ACTION PLAN: a table of task, owner, due date, dependency, priority. Flag anything without an owner. Then propose calendar blocks for the next 2 weeks.'},
+  {id:'challenge', label:'🥊 Challenge my thinking', ask:"Be my devil's advocate. Challenge the decisions and reasoning here the way a skeptical CEO or investor would. What might we be wrong about? What is the strongest counter-argument? What evidence would change the decision?"},
+  {id:'followup', label:'✉️ Follow-up message', ask:'Draft a short, professional FOLLOW-UP message to the participants: summary, decisions, action items with owners and dates, next meeting. Give an English email version and a short Taglish chat version.'},
+  {id:'deep', label:'🔎 Deep analysis', ask:'Analyse this in depth: the key ideas and how they connect, what the data or discussion really implies, blind spots, and 3 better questions I should be asking. Use clear headings.'}
+];
+function aiPackage(n, lens){
+  let tr=fullTranscript(n); const cut=tr.length>120000; if(cut) tr=tr.slice(0,120000);
+  return `${lens.ask}
+
+Context: The transcript may mix Tagalog and English (Taglish) and may contain speech-to-text errors — understand both languages and infer intended meaning. Answer in English unless I ask otherwise. If something essential is missing, ask me up to 3 questions first.
+
+=== ${n.type==='meeting'?'MEETING':'NOTE'}: ${n.title||'Untitled'} (${new Date(n.createdAt).toLocaleString()}) ===
+${noteToMd(n,{transcript:false, ai:false})}
+${tr?`\n=== RAW TRANSCRIPT${cut?' (first part — full copy is in my Google Drive Daybook folder)':''} ===\n${tr}`:''}`;
+}
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ return false; } }
+function deepenModal(){
+  pullFields(); const n=current;
+  const driveName = n.driveMdId ? `${getS().folder} › ${n.type==='meeting'?'Meetings':'Notes'} › ${ymd(new Date(n.createdAt))} ${slug(n.title)}.md` : '';
+  openModal(`<h3>🧠 Think deeper — free with your Claude / ChatGPT app</h3>
+    <p class="muted">1) Pick a lens → everything is copied. 2) Open Claude or ChatGPT → paste → send. 3) Paste the answer back here to keep it with the note.</p>
+    <div class="lens">${LENSES.map(l=>`<button data-lens="${l.id}">${l.label}</button>`).join('')}</div>
+    <div id="lensStep" class="hidden">
+      <p id="lensMsg" class="muted"></p>
+      <textarea id="lensFallback" class="hidden" rows="5" readonly></textarea>
+      <div class="btnrow"><a class="btn primary" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a><a class="btn primary" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div>
+    </div>
+    ${driveName?`<p class="muted">Or with Google Drive connected in Claude/ChatGPT, just ask: <i>“Open <b>${esc(driveName)}</b> from my Drive and …”</i></p>`:''}
+    <h4 style="margin:16px 0 4px">Paste the AI's answer back</h4>
+    <select id="aiSrc"><option>Claude</option><option>ChatGPT</option><option>Other</option></select>
+    <textarea id="aiPaste" rows="5" placeholder="Long-press › Paste" style="margin-top:6px"></textarea>
+    <div class="btnrow" style="justify-content:flex-end"><button id="mClose">Close</button><button id="aiSave" class="primary">Save to note</button></div>`);
+  let chosen='';
+  $('#modalBody').querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>{
+    const lens=LENSES.find(l=>l.id===b.dataset.lens); chosen=lens.label.replace(/^\S+\s/,''); const text=aiPackage(n, lens);
+    copyText(text).then(ok=>{
+      $('#lensStep').classList.remove('hidden');
+      if(ok){ $('#lensMsg').innerHTML=`<b>✓ Copied “${esc(chosen)}”</b> (${Math.round(text.length/1000)}k characters). Open an app, paste, send.`; $('#lensFallback').classList.add('hidden'); }
+      else { $('#lensMsg').textContent='Copy blocked by the browser — select all text below and copy it.'; const ta=$('#lensFallback'); ta.value=text; ta.classList.remove('hidden'); ta.focus(); ta.select(); }
+    });
+  });
+  $('#mClose').onclick=closeModal;
+  $('#aiSave').onclick=async()=>{ const t=$('#aiPaste').value.trim(); if(!t) return toast('Paste the answer first'); n.aiNotes.push({source:$('#aiSrc').value, lens:chosen, text:t, at:Date.now()}); await saveNote(n); renderInsights(); closeModal(); toast('Saved with the note ✓'); };
+}
+
+/* =================== GOOGLE AUTH (redirect flow — works as a home-screen app) =================== */
+function token(){ try{ const t=JSON.parse(localStorage.getItem('mv_token')||'null'); if(t && t.exp>Date.now()+60000) return t.access; }catch{} return null; }
+function setDot(state){ const d=$('#syncDot'); d.className='dot '+((state==='busy'||txBusy)?'busy':token()?'on':''); }
+function connectGoogle(){
+  const s=getS(); if(!s.clientId){ toast('Paste your Google OAuth Client ID in Settings first'); show('settingsView'); return; }
+  if(S){ toast('Finish the recording first, then connect Google'); return; }
+  if(current){ pullFields(); saveNote(current); sessionStorage.setItem('mv_open', current.id); }
+  const state=uid(); sessionStorage.setItem('mv_state', state); localStorage.setItem('mv_state', state);
+  const p=new URLSearchParams({client_id:s.clientId, redirect_uri:REDIRECT, response_type:'token', scope:SCOPES, include_granted_scopes:'true', state});
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p.toString();
+}
+function handleRedirect(){
+  if(!/access_token=|error=/.test(location.hash)) return false;
+  const h=new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('error')){ toast('Google: '+h.get('error'),4000); return false; }
+  const expected=sessionStorage.getItem('mv_state') || localStorage.getItem('mv_state');
+  if(!expected || h.get('state')!==expected){ toast('Sign-in check failed — please connect again',4000); return false; }
+  localStorage.removeItem('mv_state');
+  localStorage.setItem('mv_token', JSON.stringify({access:h.get('access_token'), exp:Date.now()+(Number(h.get('expires_in'))||3600)*1000}));
+  setTimeout(()=>toast('Google connected ✓'),300); return true;
+}
+async function gfetch(url, opt={}){
+  const t=token(); if(!t){ setDot(); throw new Error('Google not connected — tap the dot (top right)'); }
+  const r=await fetch(url,{...opt, headers:{...(opt.headers||{}), Authorization:'Bearer '+t}});
+  if(r.status===401){ localStorage.removeItem('mv_token'); setDot(); throw new Error('Google session ended (lasts ~1 hr) — tap the dot to reconnect'); }
+  if(!r.ok){ const tx=await r.text().catch(()=>''); let m=tx; try{ m=JSON.parse(tx).error?.message||tx; }catch{} const e=new Error(`Google ${r.status}: ${String(m).slice(0,180)}`); e.status=r.status; throw e; }
+  return r;
+}
+
+/* =================== GOOGLE DRIVE (private app folder) =================== */
+async function findOrCreateFolder(name, parent){
+  let q=`name='${name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+  if(parent) q+=` and '${parent}' in parents`;
+  const j=await (await gfetch(`${DRIVE}/files?q=${encodeURIComponent(q)}&fields=files(id)&spaces=drive`)).json();
+  if(j.files?.length) return j.files[0].id;
+  const meta={name, mimeType:'application/vnd.google-apps.folder'}; if(parent) meta.parents=[parent];
+  return (await (await gfetch(`${DRIVE}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta)})).json()).id;
+}
+async function folders(force=false){
+  const s=getS(); const name=(s.folder||'Daybook').trim();
+  if(!force && s.f && s.f.root && s.f.name===name) return s.f;
+  const root=await findOrCreateFolder(name);
+  const f={name, root, meetings:await findOrCreateFolder('Meetings',root), notes:await findOrCreateFolder('Notes',root), audio:await findOrCreateFolder('Audio',root)};
+  setS({f, backupId: force||s.f?.name!==name ? null : s.backupId}); return f;
+}
+async function uploadMultipart(meta, blob, fileId){
+  const b='db'+uid();
+  const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${blob.type||'application/octet-stream'}\r\n\r\n`, blob, `\r\n--${b}--`]);
+  const url = fileId ? `${UPLOAD}/files/${fileId}?uploadType=multipart&fields=id,webViewLink` : `${UPLOAD}/files?uploadType=multipart&fields=id,webViewLink`;
+  return (await gfetch(url,{method:fileId?'PATCH':'POST', headers:{'Content-Type':'multipart/related; boundary='+b}, body})).json();
+}
+async function upsert(meta, blob, fileId){
+  if(fileId){ try{ const {parents, ...m}=meta; return await uploadMultipart(m, blob, fileId); }catch(e){ if(e.status!==404) throw e; } }
+  return uploadMultipart(meta, blob);
+}
+async function uploadResumable(meta, blob){
+  const type=blob.type||'application/octet-stream';
+  const r=await gfetch(`${UPLOAD}/files?uploadType=resumable&fields=id,webViewLink`,{method:'POST',
+    headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':type}, body:JSON.stringify(meta)});
+  const loc=r.headers.get('Location');
+  if(!loc) return uploadMultipart(meta, blob);
+  const r2=await fetch(loc,{method:'PUT', headers:{'Content-Type':type}, body:blob});
+  return jsonOrThrow(r2,'Drive upload');
+}
+function noteToMd(n, {transcript=true, ai=true}={}){
+  const L=[`# ${n.title||'Untitled'}`, '', `> ${TYPE_ICON[n.type]||''} ${cap(n.type)}${n.tags.length?' · '+n.tags.map(t=>'#'+t).join(' '):''} · ${new Date(n.createdAt).toLocaleString()}${n.audios.length?' · '+fmtDur(n.audios.reduce((s,a)=>s+(a.duration||0),0))+' audio':''}`];
+  if(n.participants) L.push(`> Participants: ${n.participants}`);
+  L.push('');
+  const i=n.insights;
+  if(i){
+    L.push(i.kind==='meeting'?'## 📝 Meeting notes':'## ✨ Insights','');
+    if(i.summary) L.push(`**Summary:** ${i.summary}`,'');
+    if(arr(i.attendees).length) L.push(`**Attendees:** ${i.attendees.join(', ')}`,'');
+    const sec=(t,xs)=>{ xs=sarr(xs); if(xs.length) L.push(`### ${t}`, ...xs.map(x=>'- '+x), ''); };
+    sec('Key points', i.keyPoints); sec('Decisions', i.decisions);
+    if(arr(i.actions).length) L.push('### Action items', ...i.actions.map(a=>`- [${a.done?'x':' '}] ${a.owner?`**${a.owner}** — `:''}${a.task}${a.due?` (due ${a.due})`:''}`), '');
+    sec('Risks & blockers', i.risks); sec(i.kind==='meeting'?'Strategic insights':'Key insights', i.insights);
+    if(arr(i.events).length) L.push('### Schedule', ...i.events.map(e=>`- ${e.title} — ${fmtRange(e.start,e.end)}${e.link?` ([calendar](${e.link}))`:''}`), '');
+    sec('Open questions', i.questions);
+  }
+  if(n.body.trim()) L.push('## ✍️ Written notes','', n.body, '');
+  if(ai && n.aiNotes.length){ L.push('## 🧠 Claude / ChatGPT analysis',''); n.aiNotes.forEach(x=>L.push(`### ${x.source}${x.lens?' · '+x.lens:''} · ${new Date(x.at).toLocaleString()}`,'',x.text,'')); }
+  if(n.markers.length) L.push(`**★ Marked moments:** ${n.markers.map(m=>hms(m.t)).join(', ')}`,'');
+  if(transcript){
+    const links=n.audios.filter(a=>a.driveLink); if(links.length) L.push('## 🎙 Audio', ...links.map((a,k)=>`- [${a.imported||'Part '+(k+1)} · ${fmtDur(a.duration)}](${a.driveLink})`), '');
+    const tr=fullTranscript(n); if(tr) L.push('## 📄 Transcript','', tr, '');
+  }
+  L.push('---', `_Daybook id: ${n.id}_`);
+  return L.join('\n');
+}
+async function syncNote(n, retried=false){
+  try{
+    const f=await folders();
+    for(const a of [...n.audios].sort((x,y)=>x.createdAt-y.createdAt)){
+      if(a.driveId) continue; const blob=await getAudioBlob(a); if(!blob) continue;
+      const r=await uploadResumable({name:`${ymd(new Date(a.createdAt))} ${slug(n.title)} ${a.offset!=null?hms(a.offset).replace(/:/g,'-'):a.id}.${extFor(a.mime)}`, parents:[f.audio]}, blob);
+      a.driveId=r.id; a.driveLink=r.webViewLink||''; await saveNote(n,{touch:false});
+    }
+    const md=new Blob([noteToMd(n)],{type:'text/markdown'});
+    const r=await upsert({name:`${ymd(new Date(n.createdAt))} ${slug(n.title)}.md`, parents:[n.type==='meeting'?f.meetings:f.notes], mimeType:'text/markdown'}, md, n.driveMdId);
+    n.driveMdId=r.id; if(r.webViewLink) n.driveLink=r.webViewLink; n.syncedAt=Date.now();
+    await saveNote(n,{touch:false}); refreshIfOpen(n);
+  }catch(e){ if(e.status===404 && !retried){ await folders(true); return syncNote(n,true); } throw e; }
+}
+async function backupJson(){
+  const f=await folders(), s=getS();
+  const blob=new Blob([JSON.stringify({app:APP, version:2, exportedAt:new Date().toISOString(), deleted:getDeleted(), notes},null,1)],{type:'application/json'});
+  const r=await upsert({name:'daybook-backup.json', parents:[f.root], mimeType:'application/json'}, blob, s.backupId);
+  setS({backupId:r.id});
+}
+async function pullFromDrive({quiet=false}={}){
+  const f=await folders(); let id=getS().backupId;
+  if(!id){ const q=`name='daybook-backup.json' and '${f.root}' in parents and trashed=false`; const j=await (await gfetch(`${DRIVE}/files?q=${encodeURIComponent(q)}&fields=files(id)`)).json(); id=j.files?.[0]?.id; }
+  if(!id){ if(!quiet) toast('No backup in Drive yet'); return 0; }
+  let data; try{ data=await (await gfetch(`${DRIVE}/files/${id}?alt=media`)).json(); }catch(e){ if(e.status===404){ setS({backupId:null}); return 0; } throw e; }
+  setS({backupId:id}); return mergeRemote(data);
+}
+async function mergeRemote(data){
+  const del={...getDeleted(), ...(data.deleted||{})}; localStorage.setItem('mv_deleted', JSON.stringify(del)); let c=0;
+  for(const [id,t] of Object.entries(del)){ const ex=getNote(id); if(ex && ex.updatedAt<=t && id!==S?.noteId && id!==current?.id){ for(const a of ex.audios) await dbDel('audio',a.id); await dbDel('notes',id); notes=notes.filter(x=>x.id!==id); c++; } }
+  for(const r of arr(data.notes)){
+    if(!r?.id || (del[r.id]||0)>=(r.updatedAt||0) || r.id===S?.noteId || (current?.id===r.id && dirty)) continue;
+    norm(r); const ex=getNote(r.id);
+    if(!ex){ notes.push(r); await dbPut('notes', r); c++; }
+    else if((r.updatedAt||0)>(ex.updatedAt||0)){ for(const k of Object.keys(ex)) delete ex[k]; Object.assign(ex, r); await dbPut('notes', JSON.parse(JSON.stringify(ex))); c++; if(current?.id===ex.id) refreshIfOpen(ex); }
+  }
+  sortNotes(); return c;
+}
+async function syncAll(){
+  if(!token()) return connectGoogle();
+  setDot('busy'); toast('Syncing with Drive…',120000);
+  try{
+    const got=await pullFromDrive({quiet:true}); let c=0;
+    for(const n of [...notes]){ if(S && S.noteId===n.id) continue; if(!n.syncedAt || n.updatedAt>n.syncedAt || n.audios.some(a=>!a.driveId)){ await syncNote(n); c++; } }
+    await backupJson(); toast(`⇅ Synced · ${c} up · ${got} down`);
+  }catch(e){ toast(e.message,5000); } finally{ setDot(); if(listVisible()) renderList(); }
+}
+
+/* =================== GOOGLE CALENDAR =================== */
+async function addCalendarEvent(ev){
+  let start, end;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(ev.start)){ const d=new Date(ev.start+'T00:00'); d.setDate(d.getDate()+1); start={date:ev.start}; end={date:ymd(d)}; }
+  else { const s=new Date(ev.start); if(isNaN(s)) throw new Error('Unreadable event date: '+ev.start); let e=ev.end?new Date(ev.end):null; if(!e||isNaN(e)||e<=s) e=new Date(s.getTime()+3600000); start={dateTime:s.toISOString(), timeZone:TZ}; end={dateTime:e.toISOString(), timeZone:TZ}; }
+  const desc=[ev.description||'', current?.driveLink?`Notes: ${current.driveLink}`:''].filter(Boolean).join('\n\n');
+  const r=await gfetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({summary:ev.title, description:desc, start, end, reminders:{useDefault:true}})});
+  return r.json();
+}
+function openModal(html){ $('#modalBody').innerHTML=html; $('#modal').classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modalBody').innerHTML=''; }
+function scheduleModal(){
+  pullFields(); const d=new Date(Date.now()+3600000); d.setMinutes(0,0,0);
+  openModal(`<h3>📅 Add to Google Calendar</h3>
+    <label>Title<input id="mTitle" value="${esc(current.title||'')}"></label>
+    <label>Date<input type="date" id="mDate" value="${ymd(d)}"></label>
+    <label>Start time<input type="time" id="mTime" value="${hm(d)}"></label>
+    <label>Duration<select id="mDur"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="allday">All day</option></select></label>
+    <div class="btnrow" style="justify-content:flex-end"><button id="mCancel">Cancel</button><button id="mOk" class="primary">Add event</button></div>`);
+  $('#mCancel').onclick=closeModal;
+  $('#mOk').onclick=async()=>{
+    const title=$('#mTitle').value.trim()||APP, date=$('#mDate').value, time=$('#mTime').value, dur=$('#mDur').value; if(!date) return toast('Pick a date');
+    const ev = dur==='allday' ? {title,start:date,end:null} : (()=>{ const s=new Date(`${date}T${time||'09:00'}`); return {title,start:localISO(s),end:localISO(new Date(s.getTime()+Number(dur)*60000))}; })();
+    ev.description = current.insights?.summary || current.body.slice(0,500);
+    try{ setDot('busy'); const res=await addCalendarEvent(ev); ev.link=res.htmlLink;
+      current.insights ||= {kind:current.type==='meeting'?'meeting':'note',summary:'',events:[],generatedAt:0};
+      current.insights.events=arr(current.insights.events); current.insights.events.push(ev); await saveNote(current); renderInsights(); closeModal(); toast('📅 Added to Google Calendar ✓'); }
+    catch(e){ toast(e.message,5000); } finally{ setDot(); }
+  };
+}
+
+/* =================== MEETING START =================== */
+function meetingModal(target){
+  const d=new Date();
+  openModal(`<h3>👥 Start meeting</h3>
+    ${target?'':`<label>Title<input id="mmTitle" value="Meeting · ${d.toLocaleDateString([], {month:'short',day:'numeric'})} ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}"></label>`}
+    <label>Participants (optional)<input id="mmPeople" value="${esc(target?.participants||'')}" placeholder="e.g. Arch. Reyes, Engr. Cruz"></label>
+    <label class="row"><input type="checkbox" id="mmConsent"> <span>Everyone in this conversation knows and agreed it is being recorded.</span></label>
+    <label class="row"><input type="checkbox" id="mmDim" checked> <span>Minimal dark screen while recording</span></label>
+    <p class="muted">Before you start: turn on <b>Do Not Disturb</b> (calls cut the mic), plug in the charger, and keep this app open — the screen can stay dark. Zoom/Teams on a laptop? Use the <b>laptop speakers</b> (not headphones), volume up, phone near the speaker. Audio is saved every ${getS().segMin} min.</p>
+    <div class="btnrow" style="justify-content:flex-end"><button id="mmCancel">Cancel</button><button id="mmStart" class="primary">● Start</button></div>`);
+  $('#mmCancel').onclick=closeModal;
+  $('#mmStart').onclick=()=>{
+    if(!$('#mmConsent').checked){ toast('Get everyone’s OK first — PH law (RA 4200) requires all-party consent.',5000); return; }
+    const n = target || newNote('meeting', $('#mmTitle').value.trim() || 'Meeting · '+fmtDate(Date.now()));
+    n.participants=$('#mmPeople').value.trim(); n.consentAt=Date.now(); if(target) $('#edPeople').value=n.participants;
+    const dim=$('#mmDim').checked; closeModal(); startSession({note:n, kind:'meeting', dim});
+  };
+}
+
+/* =================== APP LOCK =================== */
+let locked=false, hiddenAt=0, fails=0, lockUntil=0;
+function lockCfg(){ try{ return JSON.parse(localStorage.getItem('mv_lock')||'null'); }catch{ return null; } }
+async function hashPin(pin, salt){ const d=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+':'+pin)); return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function lockNow(){ if(!lockCfg()) return; locked=true; $('#lock').classList.remove('hidden'); $('#pinInput').value=''; setTimeout(()=>$('#pinInput').focus(),100); }
+async function tryUnlock(){
+  if(Date.now()<lockUntil) return toast('Too many tries — wait 30 seconds');
+  const c=lockCfg(); if(!c){ unlock(); return; }
+  if(await hashPin($('#pinInput').value, c.salt)===c.hash){ unlock(); }
+  else { fails++; $('#pinInput').value=''; if(fails>=5){ lockUntil=Date.now()+30000; fails=0; toast('Wrong PIN 5× — locked for 30 s'); } else toast('Wrong PIN'); }
+}
+function unlock(){ locked=false; fails=0; $('#lock').classList.add('hidden'); document.body.classList.remove('veil'); }
+function pinModal(){
+  const has=!!lockCfg();
+  openModal(`<h3>🔒 ${has?'Change':'Set'} PIN</h3>
+    ${has?'<label>Current PIN<input id="pOld" type="password" inputmode="numeric" autocomplete="off"></label>':''}
+    <label>New PIN (4–8 digits)<input id="p1" type="password" inputmode="numeric" autocomplete="off"></label>
+    <label>Repeat new PIN<input id="p2" type="password" inputmode="numeric" autocomplete="off"></label>
+    <p class="muted">The lock keeps people out of the app. If you forget the PIN, you can erase this device's copy — Drive keeps your backup.</p>
+    <div class="btnrow" style="justify-content:flex-end"><button id="pCancel">Cancel</button><button id="pOk" class="primary">Save PIN</button></div>`);
+  $('#pCancel').onclick=closeModal;
+  $('#pOk').onclick=async()=>{
+    const c=lockCfg(); if(c && await hashPin($('#pOld').value, c.salt)!==c.hash) return toast('Current PIN is wrong');
+    const p=$('#p1').value; if(!/^\d{4,8}$/.test(p)) return toast('Use 4–8 digits'); if(p!==$('#p2').value) return toast('PINs do not match');
+    const salt=uid()+uid(); localStorage.setItem('mv_lock', JSON.stringify({salt, hash:await hashPin(p,salt), len:p.length}));
+    closeModal(); loadSettingsForm(); updateLockBtn(); toast('PIN set ✓');
+  };
+}
+function removePinModal(){
+  if(!lockCfg()) return toast('No PIN set');
+  openModal(`<h3>Remove PIN</h3><label>Current PIN<input id="pOld" type="password" inputmode="numeric" autocomplete="off"></label>
+    <div class="btnrow" style="justify-content:flex-end"><button id="pCancel">Cancel</button><button id="pOk" class="primary danger">Remove</button></div>`);
+  $('#pCancel').onclick=closeModal;
+  $('#pOk').onclick=async()=>{ const c=lockCfg(); if(await hashPin($('#pOld').value, c.salt)!==c.hash) return toast('Wrong PIN'); localStorage.removeItem('mv_lock'); closeModal(); loadSettingsForm(); updateLockBtn(); toast('PIN removed'); };
+}
+function forgotPin(){
+  const typed=prompt('Forgot PIN: this ERASES everything stored on THIS device (your Google Drive copy stays).\nType ERASE to continue.');
+  if(typed!=='ERASE') return;
+  try{ indexedDB.deleteDatabase('mindvault'); }catch{} localStorage.clear(); sessionStorage.clear(); location.replace(REDIRECT);
+}
+function updateLockBtn(){ $('#lockBtn').classList.toggle('hidden', !lockCfg()); }
+
+/* =================== SETTINGS FORM =================== */
+function loadSettingsForm(){
+  const s=getS();
+  $('#sClientId').value=s.clientId; $('#sFolder').value=s.folder; $('#sAutoSync').checked=s.autoSync;
+  $('#sTxProvider').value=s.txProvider; $('#sTxKey').value=s.txKey; $('#sTxBase').value=s.txBase; $('#sTxModel').value=s.txModel; $('#sTxLang').value=s.txLang; $('#sVocab').value=s.vocab; $('#sSegMin').value=String(s.segMin);
+  $('#sAiProvider').value=s.aiProvider; $('#sAiKey').value=s.aiKey; $('#sAiBase').value=s.aiBase; $('#sAiModel').value=s.aiModel; $('#sNotesLang').value=s.notesLang; $('#sAutoProcess').checked=s.autoProcess;
+  $('#sLockAfter').value=String(s.lockAfter);
+  $('#redirectUri').textContent=REDIRECT;
+  const t=token(); $('#gStatus').textContent=t?'✓ Connected':'Not connected'; $('#connectBtn').textContent=t?'Reconnect':'Connect Google';
+  const c=lockCfg(); $('#lockStatus').textContent = c ? `✓ PIN is on (${c.len} digits).` : 'No PIN yet — anyone holding your unlocked phone or Mac can open the app.';
+  $('#setPinBtn').textContent = c ? 'Change PIN' : 'Set PIN';
+}
+function saveSettingsForm(){
+  setS({clientId:$('#sClientId').value.trim(), folder:$('#sFolder').value.trim()||'Daybook', autoSync:$('#sAutoSync').checked,
+    txProvider:$('#sTxProvider').value, txKey:$('#sTxKey').value.trim(), txBase:$('#sTxBase').value.trim(), txModel:$('#sTxModel').value.trim(), txLang:$('#sTxLang').value.trim(), vocab:$('#sVocab').value.trim(), segMin:Number($('#sSegMin').value)||10,
+    aiProvider:$('#sAiProvider').value, aiKey:$('#sAiKey').value.trim(), aiBase:$('#sAiBase').value.trim(), aiModel:$('#sAiModel').value.trim(), notesLang:$('#sNotesLang').value, autoProcess:$('#sAutoProcess').checked,
+    lockAfter:Number($('#sLockAfter').value)});
+  toast('Settings saved ✓');
+}
+function confirmInline(btn){ if(btn.dataset.armed) return true; const old=btn.textContent; btn.dataset.armed='1'; btn.textContent='Tap again'; setTimeout(()=>{ delete btn.dataset.armed; btn.textContent=old; },2500); return false; }
+
+/* =================== EVENTS =================== */
+function bind(){
+  $('#edType').innerHTML = TYPES.map(t=>`<option value="${t}">${TYPE_ICON[t]} ${cap(t)}</option>`).join('');
+  $('#search').addEventListener('input', renderList);
+  $('#filters').addEventListener('click', e=>{ const b=e.target.closest('[data-f]'); if(b){ filter=b.dataset.f; renderList(); } });
+  $('#noteList').addEventListener('click', e=>{ const c=e.target.closest('.card'); if(c){ const n=getNote(c.dataset.id); if(n) openNote(n); } });
+  $('#newNoteBtn').onclick=()=>{ const n=newNote(TYPES.includes(filter)?filter:'idea'); openNote(n); setTimeout(()=>$('#edTitle').focus(),50); };
+  $('#memoBtn').onclick=()=>startSession({note:newNote('thought','Voice note · '+fmtDate(Date.now())), kind:'memo', dim:false});
+  $('#meetingBtn').onclick=()=>meetingModal(null);
+  $('#importListBtn').onclick=()=>{ importTarget=null; $('#audioFile').click(); };
+  $('#importHereBtn').onclick=async()=>{ pullFields(); await saveNote(current); dirty=false; importTarget=current; $('#audioFile').click(); };
+  $('#audioFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; importAudio(f).catch(err=>toast(err.message,5000)); };
+  $('#recHereBtn').onclick=async()=>{ pullFields(); await saveNote(current); dirty=false; if(current.type==='meeting') meetingModal(current); else startSession({note:current, kind:'memo', dim:false}); };
+
+  $('#recStop').onclick=()=>stopSession(true);
+  $('#recCancel').onclick=e=>{ if(confirmInline(e.currentTarget)) stopSession(false); };
+  $('#recMark').onclick=addMarker;
+  $('#recResume').onclick=resumeSession;
+  $('#recDim').onclick=()=>{ if(S){ S.dim=!S.dim; $('#recOverlay').classList.toggle('dim', S.dim); } };
+  $('#recOverlay').addEventListener('pointerdown', ()=>{ const o=$('#recOverlay'); o.classList.add('wake'); clearTimeout(recWakeT); recWakeT=setTimeout(()=>{ if(!S?.interrupted) o.classList.remove('wake'); },5000); }, true);
+
+  $('#backBtn').onclick=()=>{ if(!$('#editorView').classList.contains('hidden')) closeEditor(); else show('listView'); };
+  $('#settingsBtn').onclick=async()=>{ if(current) await closeEditor(); show('settingsView'); };
+  $('#syncDot').onclick=()=>{ token() ? toast('Google connected ✓ (session ~1 hr)') : connectGoogle(); };
+  $('#syncAllBtn').onclick=syncAll;
+  $('#lockBtn').onclick=lockNow;
+
+  for(const id of ['#edTitle','#edBody','#edTags','#edPeople']) $(id).addEventListener('input', onEdit);
+  $('#edType').addEventListener('change', onEdit);
+  document.querySelectorAll('.toolbar [data-pre],.toolbar [data-wrap]').forEach(b=>{
+    b.addEventListener('pointerdown', e=>e.preventDefault());
+    b.onclick=()=>{ setPreview(false); b.dataset.pre ? insertPrefix(b.dataset.pre) : wrapSel(b.dataset.wrap); };
+  });
+  $('#previewToggle').onclick=()=>setPreview($('#edPreview').classList.contains('hidden'));
+  $('#edPreview').addEventListener('change', e=>{ const i=e.target.dataset.line; if(i===undefined) return; const lines=current.body.split('\n'); lines[i]=lines[i].replace(/\[( |x|X)\]/, e.target.checked?'[x]':'[ ]'); current.body=lines.join('\n'); $('#edBody').value=current.body; saveNote(current); });
+
+  $('#audioList').addEventListener('click', async e=>{
+    const all=e.target.closest('[data-all]');
+    if(all){ const tr=fullTranscript(current); if(all.dataset.all==='insert'){ appendToBody('## Transcript\n'+tr); toast('Inserted ✓'); } else { (await copyText(tr)) ? toast('Transcript copied ✓') : toast('Copy blocked — open the transcript and select it'); } return; }
+    const btn=e.target.closest('[data-act]'); if(!btn) return; const box=btn.closest('.audio'); const a=current.audios.find(x=>x.id===box.dataset.aid); if(!a) return;
+    try{
+      if(btn.dataset.act==='play'){ const el=box.querySelector('audio'); if(!el.src){ const blob=await getAudioBlob(a); if(!blob) return toast('Audio not on this device — connect Google to fetch it'); el.src=URL.createObjectURL(blob); } el.classList.remove('hidden'); el.play().catch(()=>{}); }
+      if(btn.dataset.act==='tx'){ if(!getS().txKey) return toast('Add a Groq key in Settings'); a.transcript=''; a.txError=''; enqueueTx(current.id, a.id); renderAudios(); toast('Transcribing…'); }
+      if(btn.dataset.act==='del'){ if(!confirmInline(btn)) return; current.audios=current.audios.filter(x=>x.id!==a.id); await dbDel('audio',a.id); await saveNote(current); renderAudios(); toast('Part removed from this device (Drive copy kept)'); }
+    }catch(err){ toast(err.message,5000); }
+  });
+  $('#insightsBox').addEventListener('click', async e=>{
+    const evb=e.target.closest('[data-ev]');
+    if(evb){ if(!token()) return connectGoogle(); const ev=current.insights.events[evb.dataset.ev];
+      try{ evb.disabled=true; setDot('busy'); const r=await addCalendarEvent(ev); ev.link=r.htmlLink; await saveNote(current); renderInsights(); toast('📅 Added to Google Calendar ✓'); }
+      catch(err){ evb.disabled=false; toast(err.message,5000); } finally{ setDot(); } return; }
+    const del=e.target.closest('[data-ai-del]');
+    if(del){ if(!confirmInline(del)) return; current.aiNotes.splice(Number(del.dataset.aiDel),1); await saveNote(current); renderInsights(); return; }
+    if(e.target.id==='actToBody'){ appendToBody('## Action items\n'+current.insights.actions.map(a=>`- [${a.done?'x':' '}] ${a.owner?a.owner+' — ':''}${a.task}${a.due?` (${a.due})`:''}`).join('\n')); toast('Actions copied ✓'); }
+  });
+  $('#insightsBox').addEventListener('change', e=>{ const k=e.target.dataset.actI; if(k===undefined) return; current.insights.actions[k].done=e.target.checked; saveNote(current); });
+
+  $('#insightBtn').onclick=async()=>{ pullFields(); await saveNote(current); dirty=false; const b=$('#insightBtn'); b.disabled=true; b.textContent='✨ Thinking…'; setDot('busy');
+    try{ if(txQueue.some(j=>j.noteId===current.id)){ toast('Waiting for transcription to finish…',60000); await txIdle(); } await generateNotes(current); refreshIfOpen(current); toast('Ready ✓'); }
+    catch(e){ toast(e.message,6000); } finally{ b.disabled=false; setDot(); renderEditorMeta(); } };
+  $('#deepenBtn').onclick=deepenModal;
+  $('#scheduleBtn').onclick=()=>{ if(!token()) return connectGoogle(); scheduleModal(); };
+  $('#syncNoteBtn').onclick=async()=>{ pullFields(); await saveNote(current); dirty=false; if(!token()) return connectGoogle(); setDot('busy'); toast('Saving to Drive…',60000);
+    try{ await syncNote(current); await backupJson(); toast('☁︎ Saved to Drive ✓'); }catch(e){ toast(e.message,5000); } finally{ setDot(); } };
+  $('#pinBtn').onclick=async()=>{ current.pinned=!current.pinned; await saveNote(current); renderEditorMeta(); };
+  $('#deleteBtn').onclick=async e=>{ if(S && S.noteId===current.id) return toast('Stop the recording first'); if(!confirmInline(e.currentTarget)) return; await deleteNote(current); current=null; show('listView'); toast('Deleted on this device (Drive copy kept)'); };
+  $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+  $('#sTxProvider').onchange=e=>{ const p=TX_PRESETS[e.target.value]; $('#sTxBase').value=p.base; $('#sTxModel').value=p.model; };
+  $('#sAiProvider').onchange=e=>{ const p=AI_PRESETS[e.target.value]; $('#sAiBase').value=p.base; $('#sAiModel').value=p.model; };
+  $('#saveSettingsBtn').onclick=saveSettingsForm;
+  $('#connectBtn').onclick=()=>{ saveSettingsForm(); connectGoogle(); };
+  $('#setPinBtn').onclick=pinModal; $('#removePinBtn').onclick=removePinModal;
+  $('#pullBtn').onclick=async()=>{ if(!token()) return connectGoogle(); setDot('busy'); try{ const c=await pullFromDrive(); toast(`⇣ ${c} update(s) from Drive`); }catch(e){ toast(e.message,5000); } finally{ setDot(); } };
+  $('#exportBtn').onclick=()=>{ const blob=new Blob([JSON.stringify({app:APP,version:2,exportedAt:new Date().toISOString(),deleted:getDeleted(),notes},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`daybook-${ymd(new Date())}.json`; a.click(); };
+  $('#importJsonBtn').onclick=()=>$('#jsonFile').click();
+  $('#jsonFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const c=await mergeRemote(JSON.parse(await f.text())); toast(`Imported ${c} note(s)`); }catch{ toast('Not a valid backup file'); } };
+
+  $('#unlockBtn').onclick=tryUnlock;
+  $('#pinInput').addEventListener('input', e=>{ const c=lockCfg(); if(c && e.target.value.length>=c.len) tryUnlock(); });
+  $('#pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+  $('#forgotBtn').onclick=forgotPin;
+
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){
+      hiddenAt=Date.now(); document.body.classList.add('veil');
+      if(current && dirty){ clearTimeout(saveTimer); pullFields(); saveNote(current); dirty=false; }
+    } else {
+      if(lockCfg() && !locked && Date.now()-hiddenAt >= getS().lockAfter*1000) lockNow();
+      if(!locked) document.body.classList.remove('veil');
+      if(S && !S.interrupted){ const t=S.stream.getAudioTracks()[0]; if(!t || t.readyState==='ended' || S.recorder?.state==='inactive') handleInterrupt(); }
+      setDot();
+    }
+  });
+  window.addEventListener('beforeunload', e=>{ if(S){ e.preventDefault(); e.returnValue=''; } });
+}
+
+/* =================== BOOT =================== */
+(async function boot(){
+  if(lockCfg()) lockNow();
+  const justConnected=handleRedirect(); bind(); updateLockBtn(); await loadNotes(); setDot();
+  const openId=sessionStorage.getItem('mv_open'); const n=openId && getNote(openId);
+  if(n) openNote(n); else show('listView');
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  // resume any transcription left unfinished
+  for(const x of notes) for(const a of x.audios) if(!a.transcript && !a.txError && getS().txKey) enqueueTx(x.id, a.id);
+  if(token()) pullFromDrive({quiet:true}).then(c=>{ if(c){ if(listVisible()) renderList(); toast(`⇣ ${c} update(s) from Drive`); } }).catch(()=>{});
+  setInterval(setDot, 60000);
+})();
+</script>
+</body>
+</html>
